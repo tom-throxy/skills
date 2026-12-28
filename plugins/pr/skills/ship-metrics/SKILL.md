@@ -55,7 +55,7 @@ Every metric needs four things:
 - **An expectation**: the direction and a rough size, such as "down 50% or more", "0 occurrences" or "within +10%". Rough is fine. The size is what separates a real effect from noise.
 - **A timeline**: when to read it. The default is immediate: as soon as there is enough traffic after deploy, usually within hours. Otherwise give it in days, chosen so there's enough volume to tell. A bug seen 5 times a day can be read after 1-2 days; one reported weekly needs 2-3 weeks. Past 30 days the signal is too sparse to be worth tracking, so pick a different metric or skip it.
 
-Agree the metrics with the user. Put them in the plan, or in the `design-grill` batch about success, with a recommended set the user can accept, edit, drop or add to. In an unattended run with no one to ask, record `agreed: pending`, and raise the metrics under "Needs you" in the PR summary. Evaluate them anyway.
+Agree the metrics with the user. Put them in the plan as a recommended set the user can accept, edit, drop or add to. In an unattended run with no one to ask, record `agreed: pending`, and raise the metrics under "Needs you" in the PR summary. Evaluate them anyway.
 
 Format in the plan:
 

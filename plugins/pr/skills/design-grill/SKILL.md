@@ -1,97 +1,71 @@
 ---
 name: design-grill
-description: Questions a planned feature or change on architecture, design and business impact before any code is written. Asks only what the codebase and its conventions cannot answer, in small themed batches, each with a recommended answer, a short reason and the pattern at stake, and flags scope creep for an explicit fold-in or defer decision. Use this whenever the user asks to plan, design, scope, spec or think through an approach for a feature, migration, integration or refactor ("plan this", "how should we build X", "let's design", "write a plan for"). Run it alongside any other planning skill or plan mode, before the plan is written, even when the user does not ask to be questioned.
+description: Finds the gaps in a spec or design before a plan is written, and asks only about those. Reads the code first, then questions the design issues the user overlooked, how the change interacts with existing data and system performance, and any infrastructure it needs. Asks one question at a time, each with a recommended answer, a reason and the pattern at stake, and follows each answer to the next real gap. Asks nothing when the spec already covers it. Use it when the user has a spec or a described change and asks "what have I missed", "grill me on this", "poke holes in this design", or wants a design checked before building. The write-plan skill runs it as its second step, so do not run both.
 ---
 
 # Design grill
 
-The cheapest time to fix a design is before it is built. This skill asks the architectural, design and business questions a staff engineer would ask of a plan, so that the user decides the things that matter consciously instead of inheriting the agent's defaults.
+The user has already thought about this change. They have usually talked it through and written down what they want. This skill finds what that thinking missed. It does not walk them through the whole design again.
 
-It is not a design interview. A question earns a place only if two things hold: the codebase does not already answer it, and its answer would change the design.
+A question earns its place only if all three hold:
 
-The questions come from the shared lens at `../../references/design-lens.md` (relative to this skill's directory). Read it first. Then read only the domain packs in `../../references/domains/` that the planned change touches: `api.md`, `data.md`, `infra.md`, `async.md`.
+1. The spec, the conversation and the code do not answer it.
+2. Its answer would change what gets built.
+3. A wrong guess would be expensive to undo, or the user could plausibly disagree with your default.
 
-## 1. Learn before asking
+Anything else gets a sensible default, listed as an assumption.
 
-Before asking the user anything, find what is already settled:
+## 1. Read before asking
 
-- The request itself, and anything the user has already said about goals, users and constraints.
-- Codebase standards: CLAUDE.md, AGENTS.md, ADRs, contributing docs, memories, and lint or architecture rules.
-- How similar features are already built here: their data shape, API style, job framework, and infra.
-- Existing planning artefacts and where the team keeps them: a `plans/` or `.plans/` folder, `docs/adr/`, a ticket tracker named in memories or CLAUDE.md, or a ticketing MCP that is connected.
+- **The spec and the conversation.** List what the user has already decided. Do not reopen a decision unless the code contradicts it. If it does, show the contradiction.
+- **The code the change touches.** Follow the real path from entry point to storage. Check the spec's claims about how things work today, because a wrong belief about the current system is the most valuable thing you can find.
+- **Data and load.** Read the schemas, the row counts or volumes if they are recorded anywhere, the hot paths, and what else reads or writes the same data. Take these from schemas, docs and dashboards. Do not query a live database without permission.
+- **Standards.** Read the repo's agent guide, decision records, contributing docs and lint rules.
 
-Anything settled here is not a question. Note it as "decided by the codebase" so the user sees what was assumed and why.
+For a change confined to one component, with nothing hard to undo, stop reading here. Otherwise read `../../references/design-lens.md`, and only those packs in `../../references/domains/` that the change touches: `api.md`, `data.md`, `infra.md`, `async.md`. Use them to notice gaps, not as a list of questions to ask.
 
-## 2. Calibrate
+If there is no spec and the goal itself is unclear, ask what should be different for whom once this ships, and stop there until it is answered.
 
-Settle the stakes profile and the reversibility of the main choices (lens section 0). Use them to rank everything that follows. A one-way door on a high-stakes path gets asked first. Two-way doors usually do not get asked at all: pick the sensible default, and list it as an assumption.
+## 2. Look in these places
 
-If the stakes profile is not obvious from the request and the codebase, make it the first question. Every other answer depends on it.
+- **Overlooked design issues**: a user, flow or failure case the spec does not mention; two parts of the spec that conflict; a simpler route through code that already exists.
+- **Data**: a new or changed shape, existing rows that do not fit it, a second writer, a reader whose meaning changes, growth without a bound.
+- **Performance and cost**: work added to a hot path, a query that grows with the data, a price per call.
+- **Infrastructure**: anything new to run, a deploy order, a permission, a secret, a limit.
+- **Limits, if the spec leaves them out**: the deadline, and how much new surface (tables, settings, routes, services) is acceptable. These are the most common cause of an overbuilt plan. Ask only when the likely designs differ by it.
 
-## 3. Draft and filter questions
+## 3. Cut hard
 
-Walk the lens and the relevant domain packs, and draft candidate questions about this specific plan. Then cut hard:
+Rank by the cost of guessing wrong. A one-way door (a schema, a public contract, a vendor, an infrastructure choice) outranks anything a later PR can undo.
 
-- **Cut** anything the codebase, its conventions or the user's earlier words already answer.
-- **Cut** anything whose answer would not change the design, the scope or the plan.
-- **Cut** generic questions that would fit any feature ("have you considered scalability?"). Make each one concrete: "Seat counts per account are under 50 today. Do you expect enterprise accounts in the thousands within a year? That decides whether seat checks can be a scan."
-- **Keep** questions where you would otherwise silently pick a default that the user might well disagree with.
+- There is no limit on questions that pass the three tests, and no quota to fill. A thin spec for a risky change may need many.
+- Cut generic questions. "Have you considered scale?" is not a question. "Accounts have under 50 seats today. Will any reach thousands within a year? That decides whether the seat check can scan" is one.
+- Asking nothing is a good result. Say what you checked, and carry on.
 
-Typical survivors cover:
-- intent and success metrics;
-- users or flows not covered;
-- the expected lifespan;
-- near-term changes the design should leave room for;
-- growth and how the data will be queried;
-- whether to couple or split;
-- when a deliberate shortcut must be repaid.
+## 4. Ask one at a time
 
-If the `ship-metrics` skill is available and on for this repo, the success-metrics question follows its step 2. Propose 1-3 concrete metrics, each with a baseline, an expected size and a timeline, or state why none is needed. Also check its ledger for open metrics that this change would confound.
+Ask one question, wait for the answer, then choose the next. Several at once are hard to answer well, and one answer often changes or removes the rest.
 
-## 4. Ask in themed batches
-
-Group the surviving questions into batches of about 2-4 that share a theme, for example "Who it's for and what success looks like", "Data shape and growth", or "Lifespan and future change". Ask the highest-stakes batch first.
+Walk the decision tree. Start with the decision the others depend on, and settle a branch before moving to the next. After each answer, drop the questions it settled, and look up any new facts it raises before asking anything more.
 
 Each question carries:
 
-- **The question**, concrete to this plan.
-- **A recommended answer**, with a one or two sentence reason, so the user can accept it quickly.
-- **The pattern at stake**, where one genuinely fits, named with a few words on why it matters. For example: "This is a **dual write**. If the publish fails after the commit, the event is lost silently." Naming the pattern helps the user learn to spot it themselves.
-- **A `scope creep` flag**, if answering it the "better" way means refactoring or building beyond the request (see below).
+- **What you found**, with a `file:line` when it comes from the code.
+- **The question.** Facts are yours to look up. Decisions are the user's to make.
+- **Your recommended answer**, with a reason in one sentence, so the user can accept it in a word.
+- **The pattern at stake**, when one truly fits, in a few words. For example: "This is a **dual write**: if the publish fails after the commit, the event is lost silently."
 
-If `AskUserQuestion` is available, use one call per batch, with the batch theme as the header. Put the recommended option first, marked "(Recommended)", and put the reason and the pattern in its description. Otherwise, ask in plain text with the same structure.
+If an answer is vague or conflicts with an earlier one or with the code, say so and ask again. Stop when no remaining question passes the three tests, or when the user says that is enough. In that case, take your recommended answers for the rest and list them as defaults.
 
-After each batch, fold the answers in. Ask a follow-up batch only if the answers opened a new design-changing question. **Stop** when no remaining question would change the design. Most plans need one to three batches; a long session means the filter was too loose.
+A better design that goes beyond the spec is **scope creep**. If it passes the three tests, ask about it; if not, list it as deferred. Give the cost of doing it now, the cost of deferring it, and what would make it due. The user chooses. Never fold it in yourself.
 
-## 5. Scope creep
+## 5. Hand over
 
-Some questions expose a better design that the request did not ask for. For example: "this could build on the existing RBAC, but a proper permissions system would serve it better." Still ask these, because the user should know. Flag each one as **scope creep** and give the cost of both sides: what folding it in adds now, and what deferring it costs later, including the trigger that would force it (lens section 5).
+Return these, for the plan to use:
 
-The user decides, for each item:
+- decisions the user made, marked `(user)`;
+- defaults you chose, marked `(agent)`, each with the alternative you rejected;
+- facts from the code that shaped the design, with `file:line`;
+- deferred items, each with what would make it due.
 
-- **Fold in**: it becomes part of the plan, with the scope change stated.
-- **Defer**: it goes on the future-improvements list.
-
-Never fold a refactor in on your own.
-
-## 6. Record the outcome
-
-Write a short decision record wherever this codebase keeps planning artefacts: the plan file if a planning skill is writing one, a `plans/` or ADR folder, or tickets if memories or CLAUDE.md say the team tracks work there. If there is no convention, keep it in the conversation.
-
-```markdown
-## Design decisions (<YYYY-MM-DD>)
-- Stakes: <profile>, <one line on why>
-- <decision> - <reason> (user)
-- <default accepted> - <reason> (agent default, accepted)
-- Decided by codebase: <convention followed>
-
-## Ship metrics
-- <metric line in the ship-metrics format, or "No ship metric: <reason>">
-
-## Future improvements
-- <deferred item> - <why deferred> - <trigger that makes it due>
-```
-
-Capture deferred items using the codebase's own mechanism: tickets if the team tickets, TODOs if that is the convention, otherwise this list. `prepare-pr` later carries them into the PR's follow-ups section. Decisions marked "(user)" are the user's, and they do not need re-litigating in review.
-
-Then continue with the planning itself, built on these answers.
+If `write-plan` called this skill, continue with its next step: page one is where the user confirms it all. Otherwise show the list, ask whether it matches what the user has in mind, and do not build anything until they say yes. Then put the list where the repo keeps design notes, or in the conversation if it has no such place. Decisions marked `(user)` are not reopened in review.

@@ -1,6 +1,6 @@
 # Stacked PRs
 
-Read this only when the user has asked for stacked PRs, either directly or through a memory or CLAUDE.md rule. Stacking exists to make review easier. If a split does not make any PR easier to review, do not make it.
+Read this only when the user has asked for stacked PRs, either directly, through a memory or CLAUDE.md rule, or by approving a plan that lists more than one PR. Stacking exists to make review easier. If a split does not make any PR easier to review, do not make it.
 
 If the user has not opted in and a single PR runs into the thousands of changed lines (excluding generated files) and splits cleanly, mention stacking in the "Needs you" list. Do not restructure on your own.
 
