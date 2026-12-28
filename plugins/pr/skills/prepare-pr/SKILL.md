@@ -1,6 +1,6 @@
 ---
 name: prepare-pr
-description: Makes a pull request cheap for a human to understand and review. For non-trivial changes it runs a blind design review first. Then it runs a strict comment pass, writes a short structured PR description (assumptions, mermaid data-flow diagram, API/DB changes, deploy risks, follow-ups, with the full agent write-up collapsed), optionally splits the work into stacked PRs, and gives the user a terse summary with a review-focus list. Use this whenever a PR is about to be opened, created, raised, submitted or pushed for review, whether the user asks ("open a PR", "make a PR", "ship it", "put this up for review", "raise PRs for this") or you decide to open one yourself as part of a larger task. Run it before any `gh pr create` or `gh stack submit`, and when asked to rewrite or tidy an existing PR description.
+description: Makes a pull request cheap for a human to understand and review. It makes sure the change has been reviewed first. Then it runs a strict comment pass, writes a short structured PR description (assumptions, mermaid data-flow diagram, API/DB changes, deploy risks, follow-ups, with the full agent write-up collapsed), optionally splits the work into stacked PRs, and gives the user a terse summary with a review-focus list. Use this whenever a PR is about to be opened, created, raised, submitted or pushed for review, whether the user asks ("open a PR", "make a PR", "ship it", "put this up for review", "raise PRs for this") or you decide to open one yourself as part of a larger task. Run it before any `gh pr create` or `gh stack submit`, and when asked to rewrite or tidy an existing PR description.
 ---
 
 # Prepare PR
@@ -17,9 +17,9 @@ A reviewer's attention is the scarcest resource in the loop. Agents write long, 
 - Whether the user wants stacked PRs: a direct instruction this session, or a memory or CLAUDE.md rule, or an approved plan that lists more than one PR. If they do, read `references/stacking.md` now and follow it alongside the steps below.
 - A repo PR template (`.github/pull_request_template.md` or similar). If one exists, keep its required sections and checklists, and fit the structure below around them.
 
-### 2. Design review
+### 2. Review
 
-For a non-trivial change, invoke the `design-review` skill; it defines what counts as non-trivial. It goes before the comment pass because its fixes can change code. Its outcome feeds the description: agent decisions go into the assumptions, open questions go into "Needs you", and deferred items go into follow-ups. For a trivial change, skip it.
+Invoke the `review-change` skill, unless it has already run on this diff. It decides how much review the change needs. It goes before the comment pass because its fixes can change code. Its outcome feeds the description: agent decisions go into the assumptions, open questions go into "Needs you", and deferred items go into follow-ups.
 
 ### 3. Comment pass
 
@@ -87,7 +87,7 @@ Guidance for each section:
 - **API & schema changes**: use the form `` `METHOD /route` - change `` for HTTP, RPC or GraphQL surfaces, and `` `db` `table` - change `` for schemas and migrations. Include breaking changes, new required fields, and changed status codes. Omit the section if nothing changed.
 - **Deployment**: anything a human must do or watch. Examples: run a migration before deploy, set a new secret, a deploy-ordering dependency on another service, a feature flag to flip, a backfill, a metric or log line to check after release, a known risk and its blast radius. Name the action plainly; "Set `STRIPE_WEBHOOK_SECRET` in prod before deploy" beats "configuration may be required".
 - **Ship metrics**: the metrics agreed during planning, in the `ship-metrics` skill's format, with the marker comment kept so the ledger can be rebuilt from PRs. Omit the section if the plan recorded "No ship metric", or if ship metrics are off for the repo. If they are on and the plan named none for a change in runtime behaviour, propose them now (`ship-metrics` step 2).
-- **Follow-ups**: deferred improvements from the plan, `design-grill` or `design-review`, and known debt this PR takes on deliberately. Link each to where it is captured, if the codebase tickets or uses TODOs. Omit the section if there are none.
+- **Follow-ups**: deferred improvements from the plan, `design-grill` or `review-change`, and known debt this PR takes on deliberately. Link each to where it is captured, if the codebase tickets or uses TODOs. Omit the section if there are none.
 - **Details block**: this is where the thoroughness goes. Write it fully; it costs the reviewer nothing because it is collapsed. The summary text stays exactly `Agent-generated description`.
 
 ### 5. Open the PR
@@ -116,7 +116,7 @@ PR #<n>: <title>
 - <one bullet per change in the diagram: what changed and why>
 
 Needs you:
-- <decisions to confirm, open design-review questions and scope-creep choices, assumptions to check, ship metrics marked `agreed: pending`, deploy or post-deploy actions; "Nothing beyond review" if none>
+- <decisions to confirm, open review questions and scope-creep choices, assumptions to check, ship metrics marked `agreed: pending`, deploy or post-deploy actions; "Nothing beyond review" if none>
 
 Review focus:
 - `path/to/file.ext` `functionOrModule` - <why it deserves attention: core logic, risky edge, assumption encoded here>

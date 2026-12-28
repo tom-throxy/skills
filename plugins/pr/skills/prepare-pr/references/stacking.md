@@ -19,7 +19,7 @@ Moving the generated source and output apart can leave lower PRs failing CI. It 
 
 Splitting existing commits into layered branches rewrites history. If the branch is already pushed and shared, or holds other people's commits, confirm with the user first. Never merge a base branch into a child to restack. Rebase instead.
 
-Run the design review and the comment pass (prepare-pr steps 2 and 3) once, across the whole change, before splitting. That way design fixes and comment cleanup are not scattered across layers.
+Run the review and the comment pass (prepare-pr steps 2 and 3) once, across the whole change, before splitting. That way review fixes and comment cleanup are not scattered across layers.
 
 ## Open the stack
 
