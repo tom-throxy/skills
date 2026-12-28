@@ -7,7 +7,7 @@ description: Turns a spec into a plan the user can approve in two minutes, for a
 
 A plan has two readers. The user needs one page they will really read, so nothing surprises them at the PR. The implementer needs enough detail to build it in a fresh session. Write for both, separately.
 
-The size of the plan follows the change. A one-file change may need ten lines on page one and five below it. Never pad a section to fill the template.
+The size of the plan follows the change. A one-file change gets about ten lines on page one and five below it: the goal, what changes, new surface, any decision the user might dispute, how you will know, and how to undo it. Fold the rest into those lines or leave it out. Never pad a section to fill the template.
 
 ## 1. Start from the spec
 
@@ -70,7 +70,7 @@ With more than one PR, work out the order before writing the detail:
 
 Use the repo's place for plans, and the one for working drafts if it has several. If it has none, use `.plans/<short-slug>/plan.md`. Do not commit it unless the repo tracks its plans.
 
-Page one fits on one screen, about 60 lines at most. Leave out any line or heading with nothing to say, except "New surface" and "If it goes wrong".
+Page one fits on one screen: about 10 lines for a one-file change, and 60 at most. Leave out any line or heading with nothing to say, except "New surface" and "If it goes wrong".
 
 ```markdown
 # <What this does, in plain words>
@@ -178,4 +178,4 @@ If the plan changes enough to need a second look, send it back to the same revie
 
 Show page one in full, not a summary of it, followed by the path to the file. Then ask for approval. Write no code until the user gives it.
 
-When the user changes something, update both parts of the file and show only what changed. After approval, page one is the agreement. Anything built that is not on it gets reported, and new surface that is not on it gets asked about first.
+When the user changes something, update both parts of the file and show only what changed. After approval, page one is the agreement, and the `build` skill carries it out. Anything built that is not on it gets reported, and new surface that is not on it gets asked about first.
