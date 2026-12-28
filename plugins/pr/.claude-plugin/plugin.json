@@ -1,14 +1,14 @@
 {
   "name": "pr",
   "version": "0.3.0",
-  "description": "Ship features end to end: a surgical design grill, one-page plans, blind design self-review, strict comment cleanup, reviewer-friendly PR descriptions and stacking, and ship metrics tracked after merge.",
+  "description": "Ship features end to end: a surgical design grill, one-page plans, blind and informed review of the result, strict comment cleanup, reviewer-friendly PR descriptions and stacking, and ship metrics tracked after merge.",
   "author": {
     "name": "Tom Titcombe"
   },
   "license": "MIT",
   "keywords": [
     "planning",
-    "design-review",
+    "design",
     "pull-request",
     "code-review",
     "comments",

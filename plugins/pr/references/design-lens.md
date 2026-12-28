@@ -1,6 +1,6 @@
 # Design lens
 
-The questions a staff engineer asks of a design, used by `design-grill` (before code) and `design-review` (after code). Each section gives the questions, what to look for in a diff, and common patterns and anti-patterns to name.
+The questions a staff engineer asks of a design, used by `design-grill` (before code) and `review-change` (after code). Each section gives the questions, what to look for in a diff, and common patterns and anti-patterns to name.
 
 **Name patterns to teach the why.** Naming a pattern ("this is a dual write"), with a short reason it matters, helps the user learn to spot it themselves and gives them a term to look up. Only name a pattern that genuinely fits; a forced label is worse than none.
 
