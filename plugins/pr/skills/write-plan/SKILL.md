@@ -25,6 +25,9 @@ Run the `design-grill` skill. It reads the code, asks about what the spec missed
 - **List what the change makes dead** and remove it in the plan.
 - **Leave out what the spec did not ask for.** A good idea goes under "Left out", not into the work.
 
+- **Argue against your own design.** Take the strongest different approach and make its best case. If it wins, switch. If it loses, record it as the rejected alternative on page one.
+- **Find the assumption most likely to sink the plan.** If reading the code cannot settle it, put the cheapest test of it first, before the work that depends on it.
+
 ### Safety, only where it pays
 
 Start from "revert the PR". Add more only when a revert would not be enough, and name the failure the mechanism protects against.
@@ -54,7 +57,7 @@ Name any claim the tests cannot settle, such as behaviour under real load, real 
 
 ## 4. Split into PRs
 
-One PR is the default. Split only when a piece can be reviewed and merged alone and makes the rest easier to review: a schema change, a refactor the feature needs, a separate service. Each PR must leave the main branch working. Most changes need one to three. A rule the repo or the user has about PR size or scope wins over this.
+One PR is the default. Split only when a piece can be reviewed and merged alone and makes the rest easier to review: a schema change, a refactor the feature needs, a separate service. Each PR must leave the main branch working, and says which PRs it needs first, so the ones that need nothing can be built side by side. Most changes need one to three. A rule the repo or the user has about PR size or scope wins over this.
 
 ## 5. Write the file
 
@@ -78,7 +81,7 @@ Page one fits on one screen, about 60 lines at most. Leave out any line or headi
 - Removed: <what goes away>
 
 ## PRs
-1. <title> - <what a reviewer checks> - <rough size>
+1. <title> - <what a reviewer checks> - <rough size> - <needs PR n, if any>
 
 ## Decisions I made without you
 - <decision> - instead of <alternative>, because <reason>
@@ -114,6 +117,8 @@ Below the line, start with the decisions marked `(user)`, the facts from the cod
 - the edge cases, with the expected behaviour;
 - the tests, and what each one proves;
 - the command that shows it is done.
+
+If there is more than one PR, end with the check that proves the whole thing works once they are all in.
 
 Do not write the code itself.
 

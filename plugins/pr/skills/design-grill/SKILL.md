@@ -1,6 +1,6 @@
 ---
 name: design-grill
-description: Finds the gaps in a spec or design before a plan is written, and asks only about those. Reads the code first, then questions the design issues the user overlooked, how the change interacts with existing data and system performance, and any infrastructure it needs. Asks four questions or fewer in most cases, and none when the spec already covers it. Each question has a recommended answer, a reason and the pattern at stake. Use it when the user has a spec or a described change and asks "what have I missed", "grill me on this", "poke holes in this design", or wants a design checked before building. The write-plan skill runs it as its second step, so do not run both.
+description: Finds the gaps in a spec or design before a plan is written, and asks only about those. Reads the code first, then questions the design issues the user overlooked, how the change interacts with existing data and system performance, and any infrastructure it needs. Asks one question at a time, each with a recommended answer, a reason and the pattern at stake, and follows each answer to the next real gap. Asks nothing when the spec already covers it. Use it when the user has a spec or a described change and asks "what have I missed", "grill me on this", "poke holes in this design", or wants a design checked before building. The write-plan skill runs it as its second step, so do not run both.
 ---
 
 # Design grill
@@ -38,20 +38,24 @@ If there is no spec and the goal itself is unclear, ask what should be different
 
 Rank by the cost of guessing wrong. A one-way door (a schema, a public contract, a vendor, an infrastructure choice) outranks anything a later PR can undo.
 
-- Keep at most four questions. If more than four truly qualify, ask the top four and say that the design is not ready to plan.
+- There is no limit on questions that pass the three tests, and no quota to fill. A thin spec for a risky change may need many.
 - Cut generic questions. "Have you considered scale?" is not a question. "Accounts have under 50 seats today. Will any reach thousands within a year? That decides whether the seat check can scan" is one.
 - Asking nothing is a good result. Say what you checked, and carry on.
 
-## 4. Ask once
+## 4. Ask one at a time
 
-Ask all the questions in one batch. If the agent has a question tool, use it. Each question carries:
+Ask one question, wait for the answer, then choose the next. Several at once are hard to answer well, and one answer often changes or removes the rest.
+
+Walk the decision tree. Start with the decision the others depend on, and settle a branch before moving to the next. After each answer, drop the questions it settled, and look up any new facts it raises before asking anything more.
+
+Each question carries:
 
 - **What you found**, with a `file:line` when it comes from the code.
-- **The question.**
-- **Your recommended answer**, first, with a reason in one sentence.
+- **The question.** Facts are yours to look up. Decisions are the user's to make.
+- **Your recommended answer**, with a reason in one sentence, so the user can accept it in a word.
 - **The pattern at stake**, when one truly fits, in a few words. For example: "This is a **dual write**: if the publish fails after the commit, the event is lost silently."
 
-Ask a second batch only if an answer opened a new question that passes the same three tests. There is no third batch.
+If an answer is vague or conflicts with an earlier one or with the code, say so and ask again. Stop when no remaining question passes the three tests, or when the user says that is enough. In that case, take your recommended answers for the rest and list them as defaults.
 
 A better design that goes beyond the spec is **scope creep**. If it passes the three tests, ask about it; if not, list it as deferred. Give the cost of doing it now, the cost of deferring it, and what would make it due. The user chooses. Never fold it in yourself.
 
@@ -64,4 +68,4 @@ Return these, for the plan to use:
 - facts from the code that shaped the design, with `file:line`;
 - deferred items, each with what would make it due.
 
-If `write-plan` called this skill, continue with its next step. Otherwise put the list where the repo keeps design notes, or in the conversation if it has no such place. Decisions marked `(user)` are not reopened in review.
+If `write-plan` called this skill, continue with its next step: page one is where the user confirms it all. Otherwise show the list, ask whether it matches what the user has in mind, and do not build anything until they say yes. Then put the list where the repo keeps design notes, or in the conversation if it has no such place. Decisions marked `(user)` are not reopened in review.
