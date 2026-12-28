@@ -13,7 +13,7 @@ A reviewer's attention is the scarcest resource in the loop. Agents write long, 
 
 - Base branch, commits, and `git diff --stat <base>...HEAD`. Include uncommitted work the user means to ship.
 - **The user's own words about this PR**: the request, the goal, any framing they gave. The title and intro reuse or paraphrase these, because the reviewer often is the user, and their words are how they think about the change.
-- Which decisions the user made and which you made on your own. Your own choices become the assumptions list. If `write-plan` or `design-grill` left a record, it already separates the two, and lists what was left out.
+- Which decisions the user made and which you made on your own. Your own choices become the assumptions list. If `write-plan` or `design-grill` left a record, it already separates the two, and lists what was left out. If `build` left a "Built differently" list in the plan, every item on it belongs in the assumptions.
 - Whether the user wants stacked PRs: a direct instruction this session, or a memory or CLAUDE.md rule, or an approved plan that lists more than one PR. If they do, read `references/stacking.md` now and follow it alongside the steps below.
 - A repo PR template (`.github/pull_request_template.md` or similar). If one exists, keep its required sections and checklists, and fit the structure below around them.
 
@@ -135,5 +135,7 @@ ASCII diagram style:
 For a PR with no service-level interaction, draw the module or component flow it changes. For a trivial PR (a typo, a version bump), skip the diagram.
 
 **Review focus**: 3-6 entries, ordered by where a reviewer's minutes matter most. Lead with core logic, places that encode an assumption, and risky edge cases. Leave out tests, generated files and mechanical renames unless something in them is subtle.
+
+Opening the PR is not the end of the work. If the user wants it taken to ready-to-merge, continue with the `land` skill.
 
 For a stack, list every PR with its number, URL and base first. Then give one summary for the whole stack, and the review focus grouped by PR.

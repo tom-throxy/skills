@@ -11,7 +11,7 @@ Reviews fail in two ways. They miss the bug, because the reviewer knew what the 
 
 - **The change**: the base, the diff, and uncommitted work that belongs to it. For a stack, review the whole stack once and note which PR each finding belongs to.
 - **The intent**: the plan's page one if there is one, otherwise the spec or the user's own words. If there is neither, say so, and use the PR description.
-- **The checks**: run the repo's own type, lint and test commands first. Do not spend a reviewer on something a tool finds.
+- **The checks**: run the repo's own type, lint and test commands first, unless they have already passed on this exact code. Do not spend a reviewer on something a tool finds.
 - **Whose change it is**: on the user's own work, fix what this review finds. On someone else's, or when the user asks only for a review, report and change nothing. Never post to a PR unless asked.
 
 **How much review.** Docs, copy, a dependency bump, a test-only change, or a small fix inside one function that touches no data, money, security or shared contract: read the diff yourself against the informed brief below, and say that no reviewers ran. For anything else, use the three reviewers below, and add the security reviewer when the change touches untrusted input, access checks, secrets, money or personal data.
@@ -56,6 +56,8 @@ Find what an attacker or a careless caller could do.
 ```
 
 **Blind: design**
+
+The lens and the packs are in `../../references/`, relative to this file. Give the reviewer their full paths.
 
 ```
 Read <path to references/design-lens.md> and these packs: <only those in references/domains/ that the diff touches>.
