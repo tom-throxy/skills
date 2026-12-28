@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Turns a spec into a plan the user can approve in two minutes, for a change of any size. Reads the code, asks only about gaps in the spec, then writes a one-page plan with implementer detail below it. The page covers what changes, new surface, the PRs, decisions made without the user, success metrics, how to debug it and how to undo it. Adds shadow modes, flags and backfills only when they protect against a named failure. A reviewer that can cut scope checks it before the user sees it. Use whenever the user asks to plan a change, hands over a spec, or says "write a plan for", "how should we build this" or "plan this". Stops for approval and writes no code.
+description: Turns a spec into a plan the user can approve in two minutes, for a change of any size. Reads the code, asks only about gaps in the spec, then writes a one-page plan with implementer detail below it. The page covers what changes, new surface, the PRs, decisions made without the user, success metrics, how to debug it and how to undo it. Adds shadow modes, flags and backfills only when they protect against a named failure. Two reviewers check it before the user sees it: one blind to the intent, for technical faults, and one that knows it, for fit and scope. Use whenever the user asks to plan a change, hands over a spec, or says "write a plan for", "how should we build this" or "plan this". Stops for approval and writes no code.
 ---
 
 # Write a plan
@@ -57,7 +57,14 @@ Name any claim the tests cannot settle, such as behaviour under real load, real 
 
 ## 4. Split into PRs
 
-One PR is the default. Split only when a piece can be reviewed and merged alone and makes the rest easier to review: a schema change, a refactor the feature needs, a separate service. Each PR must leave the main branch working, and says which PRs it needs first, so the ones that need nothing can be built side by side. Most changes need one to three. A rule the repo or the user has about PR size or scope wins over this.
+One PR is the default. Split only when a piece can be reviewed and merged alone and makes the rest easier to review: a schema change, a refactor the feature needs, a separate service. Each PR must leave the main branch working. Most changes need one to three. A rule the repo or the user has about PR size or scope wins over this.
+
+With more than one PR, work out the order before writing the detail:
+
+- **What each PR needs first**, and why: code it calls, a schema it reads, a deploy that must have finished. "Merged" and "deployed" are different conditions, so say which. PRs that need nothing from each other can be built side by side.
+- **The state after each merge.** The system must work if the work stops there, with old and new versions running together during the deploy.
+- **Earliest proof first.** Put the PR that tests the riskiest assumption, or gives the user something to see, as early as its needs allow.
+- **No cycles and no hidden needs.** If two PRs need each other, they are one PR, or the split is in the wrong place.
 
 ## 5. Write the file
 
@@ -81,7 +88,7 @@ Page one fits on one screen, about 60 lines at most. Leave out any line or headi
 - Removed: <what goes away>
 
 ## PRs
-1. <title> - <what a reviewer checks> - <rough size> - <needs PR n, if any>
+1. <title> - <what a reviewer checks> - <rough size> - <needs PR n merged or deployed, or "needs nothing">
 
 ## Decisions I made without you
 - <decision> - instead of <alternative>, because <reason>
@@ -118,7 +125,7 @@ Below the line, start with the decisions marked `(user)`, the facts from the cod
 - the tests, and what each one proves;
 - the command that shows it is done.
 
-If there is more than one PR, end with the check that proves the whole thing works once they are all in.
+If there is more than one PR, give the state of the system after each one merges, and end with the check that proves the whole thing works once they are all in.
 
 Do not write the code itself.
 
@@ -126,26 +133,46 @@ Do not write the code itself.
 
 First, check it yourself. Go back over the spec, the conversation and any mockups. Everything asked for is in the plan or under "Left out". Everything in the plan traces back to the spec, a decision or a named failure.
 
-Then use one review subagent if the plan has more than one PR, contains a one-way door (stored data, a public contract, infrastructure), or touches money, security or personal data. Skip it otherwise, and say that you did. Give the subagent the spec, the limits, the decisions marked `(user)`, the path to the plan and the path to the repo, with this brief:
+Then use two review subagents, at the same time, if the plan has more than one PR, contains a one-way door (stored data, a public contract, infrastructure), or touches money, security or personal data. Skip them otherwise, and say that you did.
+
+They look for different things. A reviewer told the intent tends to read the plan as achieving it, so it misses technical faults. A reviewer without it cannot say what is not needed. Neither sees the other's findings.
+
+**Blind.** Paste in only the per-PR implementer detail, the PR order and the path to the repo. Leave out the spec, the goal, the reasons and the conversation.
 
 ```
-Review this plan against the spec and limits. You have the user's intent on purpose, so you can say what is not needed. Do not reopen decisions marked (user). Read the code to check the plan's claims. Make no edits, and do not query any live system.
+Review this technical plan. You have not been told what it is for, and you should not look for it: do not read plan folders, tickets, PR descriptions or commit messages. Judge it against the code. Make no edits, and do not query any live system.
 
-1. Cut: what could be dropped while still meeting the spec and staying inside the limits? For each safety mechanism, would reverting the PR be enough?
-2. Wrong: which claims about the current code are false? What breaks, for whom?
-3. Missing: what does the spec ask for that the plan does not do? Which data already in the system does not fit?
+1. Wrong: which claims about the current code are false? Which signatures, data shapes or callers do not match?
+2. Breaks: what fails, and for whom? Consider existing data that does not fit, concurrent use, partial failure, retries, load and security.
+3. Order: does each PR have what it needs from the ones before it? Does the system work after each merge, with old and new versions running together? Is any need missing, circular or unnecessary?
+4. Brittle or costly: what adds work to a hot path, grows without a bound, or depends on something that is likely to change?
+5. Purpose: in one sentence, what does this plan appear to be for?
+
+For each finding give the evidence (file:line), the consequence and the change to make. Mark it FIX or ADD. An empty list is a good answer.
+```
+
+**Informed.** Give it the spec, the limits, the decisions marked `(user)`, the path to the whole plan and the path to the repo.
+
+```
+Review whether this plan matches what the user asked for. Do not reopen decisions marked (user). Read the code where you need it. Make no edits, and do not query any live system.
+
+1. Missing: what does the spec ask for that the plan does not do?
+2. Extra: what is in the plan that the spec, a decision or a named failure does not call for? What could be dropped while still meeting the spec and staying inside the limits? For each safety mechanism, would reverting the PR be enough?
+3. Changed: does any existing behaviour change in a way the user was not told about on page one?
 4. Crud: does the plan add steps, layers or special cases to a path that could be changed or shortened instead?
-5. Order: can each PR merge alone, in this order, with old and new versions running together?
+5. Page one: would the user be surprised by anything in the detail that page one does not say?
 
-For each finding give the evidence (file:line), the consequence and the change to make. Mark it CUT, FIX or ADD. An empty list is a good answer.
+For each finding give the evidence, the consequence and the change to make. Mark it CUT, FIX or ADD. An empty list is a good answer.
 ```
+
+Compare the blind reviewer's one-sentence purpose with the goal. If they differ, the plan has drifted or is unclear, so find out which.
 
 Check each finding against the code before using it, then:
-- **CUT**: apply it, and list the item under "Left out". If it removes something the user asked for, put it to them instead.
+- **CUT**: apply it, and list the item under "Left out". If it removes something the user asked for, or the other reviewer found a reason to keep it, put it to them instead.
 - **FIX**: correct the plan.
 - **ADD**: if the spec or a passing build already needs it (a missed caller, a config entry, a stale doc), put it in the plan. If it is new surface or a new step (a PR, migration, setting, gate or rollout stage), list it under "Added by review" for the user to decide.
 
-If the plan changes enough to need a second look, send it to the same reviewer. Two rounds is the limit.
+If the plan changes enough to need a second look, send it back to the same reviewers. Two rounds is the limit.
 
 ## 7. Present page one and stop
 
