@@ -45,7 +45,7 @@ Rank by severity times irreversibility. Skip style, naming and bugs that are loc
 
 ## Phase 2: informed triage (you)
 
-Now bring in everything the subagent lacked: the user's words, the plan, the `design-grill` decision record, the PR description draft, and the business context from the conversation, memories and docs.
+Now bring in everything the subagent lacked: the user's words, the plan and its recorded decisions, the PR description draft, and the business context from the conversation, memories and docs.
 
 1. **Compare intents.** Set the subagent's inferred intent beside the real one. Where they differ, decide which is true. Either the code drifted from the goal, or it fails to show its purpose (unclear naming or structure), or the subagent misread it.
 2. **Apply the business lens** (lens section 1) with the real context. Who is affected, which flows and existing data are not covered, what it costs, and does it move the success metric. A blind reviewer can only guess at this, so it is your job.

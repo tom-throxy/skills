@@ -13,8 +13,8 @@ A reviewer's attention is the scarcest resource in the loop. Agents write long, 
 
 - Base branch, commits, and `git diff --stat <base>...HEAD`. Include uncommitted work the user means to ship.
 - **The user's own words about this PR**: the request, the goal, any framing they gave. The title and intro reuse or paraphrase these, because the reviewer often is the user, and their words are how they think about the change.
-- Which decisions the user made and which you made on your own. Your own choices become the assumptions list. If `design-grill` left a decision record, it already separates the two, and lists deferred future improvements.
-- Whether the user wants stacked PRs: a direct instruction this session, or a memory or CLAUDE.md rule. If they do, read `references/stacking.md` now and follow it alongside the steps below.
+- Which decisions the user made and which you made on your own. Your own choices become the assumptions list. If `write-plan` or `design-grill` left a record, it already separates the two, and lists what was left out.
+- Whether the user wants stacked PRs: a direct instruction this session, or a memory or CLAUDE.md rule, or an approved plan that lists more than one PR. If they do, read `references/stacking.md` now and follow it alongside the steps below.
 - A repo PR template (`.github/pull_request_template.md` or similar). If one exists, keep its required sections and checklists, and fit the structure below around them.
 
 ### 2. Design review
@@ -87,7 +87,7 @@ Guidance for each section:
 - **API & schema changes**: use the form `` `METHOD /route` - change `` for HTTP, RPC or GraphQL surfaces, and `` `db` `table` - change `` for schemas and migrations. Include breaking changes, new required fields, and changed status codes. Omit the section if nothing changed.
 - **Deployment**: anything a human must do or watch. Examples: run a migration before deploy, set a new secret, a deploy-ordering dependency on another service, a feature flag to flip, a backfill, a metric or log line to check after release, a known risk and its blast radius. Name the action plainly; "Set `STRIPE_WEBHOOK_SECRET` in prod before deploy" beats "configuration may be required".
 - **Ship metrics**: the metrics agreed during planning, in the `ship-metrics` skill's format, with the marker comment kept so the ledger can be rebuilt from PRs. Omit the section if the plan recorded "No ship metric", or if ship metrics are off for the repo. If they are on and the plan named none for a change in runtime behaviour, propose them now (`ship-metrics` step 2).
-- **Follow-ups**: deferred improvements from `design-grill` or `design-review`, and known debt this PR takes on deliberately. Link each to where it is captured, if the codebase tickets or uses TODOs. Omit the section if there are none.
+- **Follow-ups**: deferred improvements from the plan, `design-grill` or `design-review`, and known debt this PR takes on deliberately. Link each to where it is captured, if the codebase tickets or uses TODOs. Omit the section if there are none.
 - **Details block**: this is where the thoroughness goes. Write it fully; it costs the reviewer nothing because it is collapsed. The summary text stays exactly `Agent-generated description`.
 
 ### 5. Open the PR
